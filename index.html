@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Kalkulator za Djecu</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f8f6f3;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #5a5a5a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --border: #e5e5e5;
+            --shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .main-content {
+                grid-template-columns: 380px 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-section h2 {
+            font-family: 'Fraunces', serif;
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .age-inputs {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .age-field {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        select, input[type="number"] {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        select {
+            min-width: 80px;
+            cursor: pointer;
+        }
+
+        input[type="number"] {
+            width: 100px;
+        }
+
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .unit {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 0.5rem;
+        }
+
+        .calculate-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .calculate-btn:active {
+            transform: scale(0.98);
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.visible {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .result-header h2 {
+            font-family: 'Fraunces', serif;
+            font-size: 1.25rem;
+        }
+
+        .bmi-display {
+            text-align: right;
+        }
+
+        .bmi-value {
+            font-family: 'Fraunces', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .bmi-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .status-obesity { background: rgba(220, 38, 38, 0.15); color: #dc2626; }
+        .status-overweight { background: rgba(249, 115, 22, 0.15); color: #f97316; }
+        .status-normal { background: rgba(34, 197, 94, 0.12); color: #16a34a; }
+        .status-underweight { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .status-severe { background: rgba(99, 102, 241, 0.15); color: #6366f1; }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        #bmiChart {
+            display: block;
+            width: 100%;
+            height: 400px;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .info-text {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f0f9ff;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .info-text strong {
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+            
+            #bmiChart {
+                height: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>BMI Kalkulator za Djecu</h1>
+            <p class="subtitle">Izračunajte indeks tjelesne mase za djecu i adolescente (5-19 godina)</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card form-section">
+                <h2>Unesite podatke</h2>
+                
+                <div class="form-group">
+                    <label>Spol</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="gender" value="female" checked>
+                            <span>žensko</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="gender" value="male">
+                            <span>muško</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Dob</label>
+                    <div class="age-inputs">
+                        <div class="age-field">
+                            <select id="years"></select>
+                            <span class="unit">godina</span>
+                        </div>
+                        <div class="age-field">
+                            <select id="months"></select>
+                            <span class="unit">mjeseci</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Visina</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="height" value="130" min="50" max="220" step="0.1">
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Težina</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="weight" value="25" min="5" max="200" step="0.1">
+                        <span class="unit">kg</span>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" id="calcBtn">IZRAČUNAJ</button>
+            </div>
+
+            <div class="card result-section" id="resultSection">
+                <div class="result-header">
+                    <div>
+                        <h2>Rezultat</h2>
+                        <div id="statusBadge" class="status-badge"></div>
+                    </div>
+                    <div class="bmi-display">
+                        <div class="bmi-value" id="bmiValue">--</div>
+                        <div class="bmi-label">BMI (kg/m²)</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="bmiChart"></canvas>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(220, 38, 38, 0.3); border: 2px solid #dc2626;"></div>
+                        <span>Debljina</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(249, 115, 22, 0.3); border: 2px solid #f97316;"></div>
+                        <span>Preuhranjenost</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(34, 197, 94, 0.2); border: 2px solid #22c55e;"></div>
+                        <span>Normalna uhranjenost</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(59, 130, 246, 0.3); border: 2px solid #3b82f6;"></div>
+                        <span>Pothranjenost</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(99, 102, 241, 0.3); border: 2px solid #6366f1;"></div>
+                        <span>Teška pothranjenost</span>
+                    </div>
+                </div>
+
+                <div class="info-text">
+                    <strong>Napomena:</strong> Ovaj kalkulator koristi WHO referentne vrijednosti za djecu i adolescente. 
+                    BMI vrijednosti se interpretiraju drugačije kod djece nego kod odraslih jer se uzima u obzir dob i spol.
+                    Za točnu procjenu uvijek se posavjetujte s liječnikom.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WHO BMI-for-age percentile data (approximated from WHO growth charts)
+        // Format: age in months -> [P3 (severe), P15 (under), P50 (median), P85 (over), P97 (obese)]
+        const femalePercentiles = {
+            60:  [12.7, 13.9, 15.2, 16.9, 19.0],
+            66:  [12.7, 13.9, 15.3, 17.0, 19.2],
+            72:  [12.7, 13.9, 15.3, 17.1, 19.4],
+            78:  [12.7, 14.0, 15.4, 17.3, 19.7],
+            84:  [12.7, 14.0, 15.5, 17.5, 20.1],
+            90:  [12.8, 14.1, 15.6, 17.7, 20.5],
+            96:  [12.9, 14.2, 15.8, 18.0, 20.9],
+            102: [13.0, 14.3, 16.0, 18.3, 21.4],
+            108: [13.1, 14.5, 16.2, 18.6, 21.8],
+            114: [13.3, 14.7, 16.5, 19.0, 22.4],
+            120: [13.5, 14.9, 16.8, 19.4, 22.9],
+            126: [13.7, 15.2, 17.1, 19.8, 23.5],
+            132: [13.9, 15.4, 17.4, 20.2, 24.0],
+            138: [14.2, 15.7, 17.8, 20.7, 24.6],
+            144: [14.4, 16.0, 18.1, 21.1, 25.1],
+            150: [14.7, 16.3, 18.5, 21.5, 25.6],
+            156: [14.9, 16.6, 18.8, 22.0, 26.1],
+            162: [15.2, 16.9, 19.2, 22.4, 26.5],
+            168: [15.4, 17.2, 19.5, 22.8, 27.0],
+            174: [15.7, 17.4, 19.8, 23.1, 27.3],
+            180: [15.9, 17.7, 20.1, 23.5, 27.7],
+            186: [16.1, 17.9, 20.3, 23.7, 27.9],
+            192: [16.3, 18.2, 20.6, 24.0, 28.2],
+            198: [16.4, 18.3, 20.8, 24.2, 28.4],
+            204: [16.6, 18.5, 21.0, 24.4, 28.6],
+            210: [16.7, 18.7, 21.1, 24.6, 28.7],
+            216: [16.9, 18.8, 21.3, 24.7, 28.9],
+            222: [17.0, 18.9, 21.4, 24.8, 29.0],
+            228: [17.1, 19.0, 21.5, 24.9, 29.1]
+        };
+
+        const malePercentiles = {
+            60:  [13.0, 14.1, 15.3, 16.6, 18.3],
+            66:  [13.0, 14.1, 15.3, 16.7, 18.4],
+            72:  [13.0, 14.1, 15.4, 16.8, 18.5],
+            78:  [13.1, 14.2, 15.4, 16.9, 18.8],
+            84:  [13.1, 14.2, 15.5, 17.0, 19.0],
+            90:  [13.2, 14.3, 15.6, 17.2, 19.3],
+            96:  [13.3, 14.4, 15.8, 17.4, 19.5],
+            102: [13.4, 14.5, 15.9, 17.6, 19.9],
+            108: [13.5, 14.7, 16.1, 17.9, 20.2],
+            114: [13.7, 14.8, 16.3, 18.2, 20.6],
+            120: [13.8, 15.0, 16.5, 18.5, 21.0],
+            126: [14.0, 15.2, 16.8, 18.8, 21.4],
+            132: [14.1, 15.4, 17.0, 19.1, 21.9],
+            138: [14.3, 15.6, 17.3, 19.5, 22.4],
+            144: [14.6, 15.9, 17.5, 19.8, 22.8],
+            150: [14.8, 16.1, 17.8, 20.2, 23.3],
+            156: [15.0, 16.4, 18.1, 20.5, 23.7],
+            162: [15.3, 16.7, 18.4, 20.9, 24.1],
+            168: [15.5, 17.0, 18.8, 21.2, 24.5],
+            174: [15.8, 17.2, 19.1, 21.6, 24.9],
+            180: [16.1, 17.5, 19.4, 21.9, 25.2],
+            186: [16.3, 17.8, 19.7, 22.2, 25.5],
+            192: [16.6, 18.1, 19.9, 22.5, 25.8],
+            198: [16.8, 18.3, 20.2, 22.7, 26.0],
+            204: [17.0, 18.5, 20.4, 23.0, 26.3],
+            210: [17.2, 18.7, 20.6, 23.2, 26.5],
+            216: [17.4, 18.9, 20.8, 23.4, 26.7],
+            222: [17.5, 19.1, 21.0, 23.6, 26.9],
+            228: [17.7, 19.2, 21.1, 23.7, 27.0]
+        };
+
+        // State
+        let currentBMI = null;
+        let currentAgeMonths = null;
+        let currentGender = 'female';
+
+        // Initialize dropdowns
+        function initDropdowns() {
+            const yearsSelect = document.getElementById('years');
+            const monthsSelect = document.getElementById('months');
+
+            for (let i = 5; i <= 19; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = i;
+                if (i === 9) opt.selected = true;
+                yearsSelect.appendChild(opt);
+            }
+
+            for (let i = 0; i <= 11; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = i;
+                if (i === 6) opt.selected = true;
+                monthsSelect.appendChild(opt);
+            }
+        }
+
+        // Get interpolated percentile value
+        function getPercentileValue(data, ageMonths, percentileIndex) {
+            const ages = Object.keys(data).map(Number).sort((a, b) => a - b);
+            
+            if (ageMonths <= ages[0]) return data[ages[0]][percentileIndex];
+            if (ageMonths >= ages[ages.length - 1]) return data[ages[ages.length - 1]][percentileIndex];
+
+            for (let i = 0; i < ages.length - 1; i++) {
+                if (ageMonths >= ages[i] && ageMonths <= ages[i + 1]) {
+                    const ratio = (ageMonths - ages[i]) / (ages[i + 1] - ages[i]);
+                    const v1 = data[ages[i]][percentileIndex];
+                    const v2 = data[ages[i + 1]][percentileIndex];
+                    return v1 + ratio * (v2 - v1);
+                }
+            }
+            return data[ages[0]][percentileIndex];
+        }
+
+        // Determine BMI status
+        function getBMIStatus(bmi, ageMonths, gender) {
+            const data = gender === 'female' ? femalePercentiles : malePercentiles;
+            
+            const p3 = getPercentileValue(data, ageMonths, 0);
+            const p15 = getPercentileValue(data, ageMonths, 1);
+            const p85 = getPercentileValue(data, ageMonths, 3);
+            const p97 = getPercentileValue(data, ageMonths, 4);
+
+            if (bmi >= p97) {
+                return { text: 'Debljina', class: 'status-obesity' };
+            } else if (bmi >= p85) {
+                return { text: 'Preuhranjenost', class: 'status-overweight' };
+            } else if (bmi >= p15) {
+                return { text: 'Normalna uhranjenost', class: 'status-normal' };
+            } else if (bmi >= p3) {
+                return { text: 'Pothranjenost', class: 'status-underweight' };
+            } else {
+                return { text: 'Teška pothranjenost', class: 'status-severe' };
+            }
+        }
+
+        // Calculate BMI
+        function calculateBMI() {
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            const years = parseInt(document.getElementById('years').value);
+            const months = parseInt(document.getElementById('months').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+
+            if (!height || !weight || height <= 0 || weight <= 0) {
+                alert('Molimo unesite ispravne vrijednosti za visinu i težinu.');
+                return;
+            }
+
+            const heightM = height / 100;
+            const bmi = weight / (heightM * heightM);
+            const ageMonths = years * 12 + months;
+
+            currentBMI = bmi;
+            currentAgeMonths = ageMonths;
+            currentGender = gender;
+
+            // Update UI
+            document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+            
+            const status = getBMIStatus(bmi, ageMonths, gender);
+            const badge = document.getElementById('statusBadge');
+            badge.textContent = status.text;
+            badge.className = 'status-badge ' + status.class;
+
+            // Show results
+            document.getElementById('resultSection').classList.add('visible');
+
+            // Draw chart
+            setTimeout(drawChart, 50);
+        }
+
+        // Draw the chart
+        function drawChart() {
+            const canvas = document.getElementById('bmiChart');
+            const ctx = canvas.getContext('2d');
+            
+            // Get actual display size
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            
+            // Set canvas buffer size
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            
+            // Scale context
+            ctx.scale(dpr, dpr);
+            
+            // Use CSS size for drawing
+            const width = rect.width;
+            const height = rect.height;
+
+            // Padding
+            const pad = { top: 25, right: 20, bottom: 45, left: 50 };
+            const chartW = width - pad.left - pad.right;
+            const chartH = height - pad.top - pad.bottom;
+
+            // Clear
+            ctx.clearRect(0, 0, width, height);
+
+            // Data
+            const data = currentGender === 'female' ? femalePercentiles : malePercentiles;
+            const ages = Object.keys(data).map(Number).sort((a, b) => a - b);
+
+            // Scales
+            const minAge = 60, maxAge = 228;
+            const minBMI = 10, maxBMI = 32;
+
+            const xScale = (age) => pad.left + ((age - minAge) / (maxAge - minAge)) * chartW;
+            const yScale = (bmi) => pad.top + ((maxBMI - bmi) / (maxBMI - minBMI)) * chartH;
+
+            // Zone colors
+            const zones = [
+                { p1: 4, p2: 4, color: 'rgba(220, 38, 38, 0.25)', top: maxBMI },  // Obesity (above P97)
+                { p1: 3, p2: 4, color: 'rgba(249, 115, 22, 0.25)' },               // Overweight (P85-P97)
+                { p1: 1, p2: 3, color: 'rgba(34, 197, 94, 0.15)' },                // Normal (P15-P85)
+                { p1: 0, p2: 1, color: 'rgba(59, 130, 246, 0.25)' },               // Underweight (P3-P15)
+                { p1: 0, p2: 0, color: 'rgba(99, 102, 241, 0.25)', bottom: minBMI } // Severe (below P3)
+            ];
+
+            // Draw filled zones
+            // Obesity zone (above P97)
+            ctx.beginPath();
+            ctx.moveTo(xScale(ages[0]), yScale(maxBMI));
+            for (const age of ages) {
+                ctx.lineTo(xScale(age), yScale(data[age][4]));
+            }
+            ctx.lineTo(xScale(ages[ages.length-1]), yScale(maxBMI));
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.2)';
+            ctx.fill();
+
+            // Overweight zone (P85-P97)
+            ctx.beginPath();
+            for (let i = 0; i < ages.length; i++) {
+                const x = xScale(ages[i]);
+                const y = yScale(data[ages[i]][4]);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            for (let i = ages.length - 1; i >= 0; i--) {
+                ctx.lineTo(xScale(ages[i]), yScale(data[ages[i]][3]));
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(249, 115, 22, 0.2)';
+            ctx.fill();
+
+            // Normal zone (P15-P85)
+            ctx.beginPath();
+            for (let i = 0; i < ages.length; i++) {
+                const x = xScale(ages[i]);
+                const y = yScale(data[ages[i]][3]);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            for (let i = ages.length - 1; i >= 0; i--) {
+                ctx.lineTo(xScale(ages[i]), yScale(data[ages[i]][1]));
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.15)';
+            ctx.fill();
+
+            // Underweight zone (P3-P15)
+            ctx.beginPath();
+            for (let i = 0; i < ages.length; i++) {
+                const x = xScale(ages[i]);
+                const y = yScale(data[ages[i]][1]);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            for (let i = ages.length - 1; i >= 0; i--) {
+                ctx.lineTo(xScale(ages[i]), yScale(data[ages[i]][0]));
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.2)';
+            ctx.fill();
+
+            // Severe underweight zone (below P3)
+            ctx.beginPath();
+            ctx.moveTo(xScale(ages[0]), yScale(minBMI));
+            for (const age of ages) {
+                ctx.lineTo(xScale(age), yScale(data[age][0]));
+            }
+            ctx.lineTo(xScale(ages[ages.length-1]), yScale(minBMI));
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.2)';
+            ctx.fill();
+
+            // Draw grid lines
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 0.5;
+
+            // Vertical lines
+            for (let year = 5; year <= 19; year++) {
+                const x = xScale(year * 12);
+                ctx.beginPath();
+                ctx.moveTo(x, pad.top);
+                ctx.lineTo(x, height - pad.bottom);
+                ctx.stroke();
+            }
+
+            // Horizontal lines
+            for (let bmi = 10; bmi <= 32; bmi += 2) {
+                const y = yScale(bmi);
+                ctx.beginPath();
+                ctx.moveTo(pad.left, y);
+                ctx.lineTo(width - pad.right, y);
+                ctx.stroke();
+            }
+
+            // Draw percentile lines
+            const lineColors = ['#6366f1', '#3b82f6', '#22c55e', '#f97316', '#dc2626'];
+            const lineLabels = ['P3', 'P15', 'P50', 'P85', 'P97'];
+
+            for (let p = 0; p < 5; p++) {
+                ctx.beginPath();
+                ctx.strokeStyle = lineColors[p];
+                ctx.lineWidth = p === 2 ? 2.5 : 1.5;
+
+                for (let i = 0; i < ages.length; i++) {
+                    const x = xScale(ages[i]);
+                    const y = yScale(data[ages[i]][p]);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1.5;
+            
+            ctx.beginPath();
+            ctx.moveTo(pad.left, pad.top);
+            ctx.lineTo(pad.left, height - pad.bottom);
+            ctx.lineTo(width - pad.right, height - pad.bottom);
+            ctx.stroke();
+
+            // Axis labels
+            ctx.fillStyle = '#666';
+            ctx.font = '11px DM Sans, sans-serif';
+            ctx.textAlign = 'center';
+
+            // X-axis labels
+            for (let year = 5; year <= 19; year++) {
+                ctx.fillText(year.toString(), xScale(year * 12), height - pad.bottom + 18);
+            }
+
+            // X-axis title
+            ctx.font = '12px DM Sans, sans-serif';
+            ctx.fillText('Dob (navršeni mjesec i godina)', width / 2, height - 8);
+
+            // Y-axis labels
+            ctx.font = '11px DM Sans, sans-serif';
+            ctx.textAlign = 'right';
+            for (let bmi = 10; bmi <= 32; bmi += 2) {
+                ctx.fillText(bmi.toString(), pad.left - 8, yScale(bmi) + 4);
+            }
+
+            // Y-axis title
+            ctx.save();
+            ctx.translate(14, height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.textAlign = 'center';
+            ctx.font = '12px DM Sans, sans-serif';
+            ctx.fillText('BMI (kg/m²)', 0, 0);
+            ctx.restore();
+
+            // Draw zone labels
+            ctx.font = 'bold 11px DM Sans, sans-serif';
+            ctx.textAlign = 'right';
+            const labelX = width - pad.right - 10;
+
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText('Debljina', labelX, yScale(30));
+
+            ctx.fillStyle = '#f97316';
+            ctx.fillText('Preuhranjenost', labelX, yScale(26));
+
+            ctx.fillStyle = '#16a34a';
+            ctx.fillText('Normalna uhranjenost', labelX, yScale(20));
+
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillText('Pothranjenost', labelX, yScale(15));
+
+            ctx.fillStyle = '#6366f1';
+            ctx.fillText('Teška pothranjenost', labelX, yScale(12));
+
+            // Draw the BMI point
+            if (currentBMI !== null && currentAgeMonths !== null) {
+                const px = xScale(currentAgeMonths);
+                const py = yScale(currentBMI);
+
+                // Shadow
+                ctx.beginPath();
+                ctx.arc(px + 1, py + 2, 10, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+                ctx.fill();
+
+                // Outer circle
+                ctx.beginPath();
+                ctx.arc(px, py, 10, 0, Math.PI * 2);
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fill();
+
+                // Inner circle
+                ctx.beginPath();
+                ctx.arc(px, py, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+
+                // Label
+                ctx.font = 'bold 12px DM Sans, sans-serif';
+                ctx.fillStyle = '#1a1a1a';
+                ctx.textAlign = 'left';
+                ctx.fillText('BMI: ' + currentBMI.toFixed(1), px + 16, py + 4);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initDropdowns();
+            
+            document.getElementById('calcBtn').addEventListener('click', calculateBMI);
+            
+            window.addEventListener('resize', function() {
+                if (currentBMI !== null) {
+                    drawChart();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
